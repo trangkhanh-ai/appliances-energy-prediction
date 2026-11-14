@@ -62,3 +62,10 @@
 !/out/demo/
 /out/demo/*
 !/out/demo/dashboard.html
+
+# Executed notebook distribution; generated runtime stays local.
+!/notebook_release/
+!/notebook_release/**
+/notebook_release/_runtime/
+/notebook_release/**/__pycache__/
+/notebook_release/**/.ipynb_checkpoints/

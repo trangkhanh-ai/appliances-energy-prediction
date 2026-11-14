@@ -13,6 +13,19 @@ Dữ liệu thuộc **một ngôi nhà năng lượng thấp tại Bỉ**, khôn
 | Trang Mai Quốc Khánh | Đánh giá, phân tích lỗi, giới hạn ứng dụng |
 | Lê Trần Nhật Huy | Demo, lưu trữ và giám sát |
 
+## Bản notebook đầy đủ đã chạy
+
+Mở thư mục [`notebook_release`](notebook_release/README.md), cài môi trường theo README rồi chạy lần lượt:
+
+| Notebook | Nội dung |
+|---|---|
+| [01 — Dữ liệu và tiền xử lý](notebook_release/01_Du_lieu_va_tien_xu_ly.ipynb) | Dataset, 3B, biểu đồ, đặc trưng và kiểm rò rỉ |
+| [02 — Huấn luyện và chọn mô hình](notebook_release/02_Huan_luyen_va_chon_mo_hinh.ipynb) | Kết quả phát triển, huấn luyện lại HGB chính và đối chiếu dự báo |
+| [03 — Đánh giá và báo cáo](notebook_release/03_Danh_gia_va_doi_chieu_bao_cao.ipynb) | Tính lại chỉ số từ CSV, cảnh báo, các hình và giới hạn |
+| [04 — Demo và kiểm thử](notebook_release/04_Demo_va_kiem_thu.ipynb) | 29 tests, kiểm mô hình đã lưu gồm LSTM và demo SQLite |
+
+Toàn bộ 25 module nguồn được trình bày thành notebook trong `ma_nguon/`, chia cell theo hàm. Gói có 32 notebook, 158 cell code đã thực thi không lỗi. Notebook tự tạo `_runtime/` để chạy các module đúng mã băm; mở Jupyter từ `notebook_release/`. Notebook 02 huấn luyện lại mô hình chính; tuning và LSTM dùng kết quả đã chốt, không chọn lại theo TEST. Code gốc bên dưới vẫn giữ nguyên để kiểm chứng các mã băm trong báo cáo.
+
 ## Kết quả chính
 
 V2 được chọn bằng dữ liệu phát triển: **HGB-L1, 22 đặc trưng, trọng số nhóm cao 4**.
