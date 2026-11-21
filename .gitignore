@@ -4,11 +4,16 @@
 !/.gitattributes
 !/README.md
 !/requirements-lock.txt
+!/requirements-demo.txt
+!/requirements-notebooks.txt
+!/demo_app/
+!/demo_app/*.py
+!/media/
+!/media/*.png
 !/appliances_core.py
 !/ridge_scratch.py
 !/run_all.py
 !/monitor_check.py
-!/demo_replay.py
 !/draw_architecture.py
 !/test_core.py
 !/test_contract.py
@@ -16,6 +21,8 @@
 !/tools/
 /tools/*
 !/tools/check_project.py
+!/tools/check_dashboard.py
+!/tools/check_notebooks.py
 !/tools/export_v1_metrics.py
 !/tools/build_notebooks.py
 !/test_v2.py
@@ -26,6 +33,9 @@
 !/notebooks/
 /notebooks/*
 !/notebooks/*.ipynb
+!/notebooks/ma_nguon/
+/notebooks/ma_nguon/*
+!/notebooks/ma_nguon/*.ipynb
 !/out_v2/
 /out_v2/*
 !/out_v2/*.json
@@ -35,9 +45,6 @@
 !/out_v2/figures/
 /out_v2/figures/*
 !/out_v2/figures/*.png
-!/out_v2/demo/
-/out_v2/demo/*
-!/out_v2/demo/dashboard.html
 !/.github/
 /.github/*
 !/.github/workflows/
@@ -59,13 +66,3 @@
 !/out/figures/
 /out/figures/*
 !/out/figures/f*.png
-!/out/demo/
-/out/demo/*
-!/out/demo/dashboard.html
-
-# Executed notebook distribution; generated runtime stays local.
-!/notebook_release/
-!/notebook_release/**
-/notebook_release/_runtime/
-/notebook_release/**/__pycache__/
-/notebook_release/**/.ipynb_checkpoints/

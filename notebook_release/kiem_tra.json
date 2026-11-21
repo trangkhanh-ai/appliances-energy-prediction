@@ -1,9 +1,0 @@
-{
-  "notebooks_executed": 32,
-  "new_notebooks_executed": 29,
-  "source_modules": 25,
-  "official_files_unchanged": 78,
-  "mode": "Full cell execution, main model retrained; locked study outputs preserved",
-  "code_cells_executed": 158,
-  "all_notebooks_without_errors": true
-}

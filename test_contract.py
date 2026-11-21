@@ -1,7 +1,6 @@
 """Kiểm tra các đầu vào phải bị từ chối trước khi dự báo."""
 import unittest
 from pathlib import Path
-from unittest.mock import patch
 import numpy as np
 import pandas as pd
 import appliances_core as c
@@ -27,12 +26,4 @@ class InputContract(unittest.TestCase):
         d = DF.iloc[:145].astype({'Appliances':float}).copy(); d.loc[0, 'Appliances'] = np.inf; self.reject(d)
     def test_partial_window(self):
         self.assertTrue(np.isnan(c._win(np.arange(3), 6, 'sum')).all())
-    def test_no_forecast_dashboard(self):
-        import demo_replay as demo
-        from tempfile import TemporaryDirectory
-        with TemporaryDirectory() as tmp:
-            p = Path(tmp) / 'dashboard.html'
-            demo.render_html(p, [], {'rec':None}, None)
-            self.assertIn('KHÔNG PHÁT DỰ BÁO', p.read_text(encoding='utf-8'))
-
 if __name__ == '__main__': unittest.main()

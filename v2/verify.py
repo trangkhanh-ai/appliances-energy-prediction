@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT/'out_v2'
 
 
-def verify(include_lstm=False):
+def verify(include_lstm=False, *, write_outputs=False):
     check_frozen_files(ROOT)
     lock_path = OUT/'selection_lock.json'
     lock = json.loads(lock_path.read_text(encoding='utf-8'))
@@ -100,7 +100,17 @@ def verify(include_lstm=False):
         monitoring.append({'start': str(start), 'end_exclusive': str(end), 'n': int(mask.sum()),
                            'mae': mae, 'mae_vs_ref': mae/cal_ref, 'coverage': coverage, 'psi_appliances': psi,
                            'breach': breach, 'review_requested': consecutive >= 2})
-    (OUT/'monitoring.json').write_text(json.dumps({'calibration_mae': cal_ref, 'calibration_coverage': coverage_ref, 'weeks': monitoring}, indent=2), encoding='utf-8')
+    observed_monitoring = {'calibration_mae': cal_ref, 'calibration_coverage': coverage_ref, 'weeks': monitoring}
+    if write_outputs:
+        (OUT/'monitoring.json').write_text(json.dumps(observed_monitoring, indent=2), encoding='utf-8')
+    else:
+        saved_monitoring = json.loads((OUT/'monitoring.json').read_text(encoding='utf-8'))
+        for known, observed in zip(saved_monitoring['weeks'], monitoring, strict=True):
+            for key, value in observed.items():
+                if isinstance(value, float):
+                    np.testing.assert_allclose(known[key], value, atol=1e-9, rtol=0)
+                else:
+                    assert known[key] == value, key
     hashes = {str(p.relative_to(ROOT)).replace('\\', '/'): hashlib.sha256(p.read_bytes()).hexdigest()
               for p in sorted((ROOT/'v2').glob('*.py'))}
     hashes.update({str(p.relative_to(ROOT)).replace('\\', '/'): hashlib.sha256(p.read_bytes()).hexdigest()
@@ -110,7 +120,8 @@ def verify(include_lstm=False):
                'online_max_abs_diff': online_error, 'tolerance_Wh': tolerance,
                'counts': {key: a[key] for key in ('tp', 'fp', 'fn', 'tn')},
                'finalists': finalist_checks, 'sha256': hashes, 'test_status': 'retrospective; no retuning'}
-    (OUT/'verification.json').write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding='utf-8')
+    if write_outputs:
+        (OUT/'verification.json').write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding='utf-8')
     return summary
 
 
@@ -118,4 +129,6 @@ if __name__ == '__main__':
     sys.stdout.reconfigure(encoding='utf-8')
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--include-lstm', action='store_true')
-    print(json.dumps(verify(parser.parse_args().include_lstm), ensure_ascii=False, indent=2))
+    parser.add_argument('--write-outputs', action='store_true')
+    args = parser.parse_args()
+    print(json.dumps(verify(args.include_lstm, write_outputs=args.write_outputs), ensure_ascii=False, indent=2))

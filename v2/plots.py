@@ -1,6 +1,5 @@
 """Tạo hình từ JSON/CSV đã chạy, không huấn luyện hoặc chọn lại mô hình."""
 import json
-import sqlite3
 from pathlib import Path
 import matplotlib
 matplotlib.use('Agg')
@@ -97,27 +96,6 @@ def main():
             ax.annotate('', xy=(.5, y-.116), xytext=(.5, y-.092), arrowprops={'arrowstyle': '->', 'color': '#325c7a'})
     ax.text(.5, .04, 'SQLite lưu dự báo và actual khi đủ 60 phút; giám sát sai số và độ phủ\nDữ liệu một ngôi nhà; chưa kiểm chứng ở nhà hoặc giai đoạn mới', ha='center', va='center', fontsize=10)
     fig.tight_layout(); fig.savefig(figures/'f_v2_architecture.png'); plt.close(fig)
-    database = OUT/'demo/monitor.sqlite3'
-    if database.exists():
-        connection = sqlite3.connect(database)
-        demo = pd.read_sql_query('SELECT * FROM forecasts ORDER BY issue_time', connection)
-        connection.close()
-        last = demo.iloc[-1]
-        fig, axes = plt.subplots(2, 1, figsize=(8, 6), gridspec_kw={'height_ratios': [1, 1.5]})
-        axes[0].axis('off')
-        text = (f"Phiên {results['version']} · {last.issue_time} · {last.status}\n"
-                f"Đo gần nhất: {last.last_reading_wh:.0f} Wh/10 phút\n"
-                f"Dự báo tổng giờ: {last.hour_prediction_wh:.1f} Wh · Cận trên: {last.upper_wh:.1f} Wh\n"
-                f"Ngưỡng nhóm cao: {last.energy_threshold:.0f} Wh\n"
-                "Người sử dụng xác minh tải trước khi quyết định; chưa có phản hồi nghiệm thu")
-        axes[0].text(.02, .95, text, transform=axes[0].transAxes, va='top', fontsize=12, linespacing=1.5)
-        times = pd.to_datetime(demo.issue_time)
-        axes[1].plot(times, demo.hour_prediction_wh, label='Dự báo tổng giờ', color='#1e8b65')
-        axes[1].plot(times, demo.upper_wh, label='Cận trên hiệu chỉnh', color='#2077a7')
-        axes[1].axhline(last.energy_threshold, ls='--', color='#bb5042', label='Ngưỡng nhóm cao')
-        axes[1].set(ylabel='Wh'); axes[1].legend(fontsize=9)
-        fig.suptitle('Minh họa đầu ra từ nhật ký SQLite của phiên phát lại v2')
-        fig.autofmt_xdate(); fig.tight_layout(); fig.savefig(figures/'f_v2_demo.png'); plt.close(fig)
     print('Created figures:', len(list(figures.glob('*.png'))))
 
 

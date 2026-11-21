@@ -22,10 +22,11 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-          cache-dependency-path: requirements-lock.txt
-      - name: Install the locked environment
-        run: python -m pip install -r requirements-lock.txt
-      - name: Verify frozen results and replay in an isolated directory
-        run: python tools/check_project.py
-      - name: Verify v2 models, tests, notebooks and replay
+          cache-dependency-path: |
+            requirements-lock.txt
+            requirements-demo.txt
+            requirements-notebooks.txt
+      - name: Install the notebook and demo environment
+        run: python -m pip install -r requirements-notebooks.txt
+      - name: Verify models, notebook outputs and Streamlit
         run: python -m v2.check

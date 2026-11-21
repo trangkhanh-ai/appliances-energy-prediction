@@ -1,5 +1,2 @@
-# Cài sau requirements-lock.txt. Chọn wheel CPU/CUDA theo hướng dẫn README.
+# Cài sau requirements-notebooks.txt nếu cần tái lập LSTM.
 torch==2.11.0
-nbformat==5.10.4
-nbclient==0.10.2
-ipykernel==6.30.1
