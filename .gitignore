@@ -33,6 +33,9 @@
 !/notebooks/
 /notebooks/*
 !/notebooks/*.ipynb
+!/notebooks/hourly/
+/notebooks/hourly/*
+!/notebooks/hourly/*.ipynb
 !/notebooks/ma_nguon/
 /notebooks/ma_nguon/*
 !/notebooks/ma_nguon/*.ipynb
@@ -66,3 +69,11 @@
 !/out/figures/
 /out/figures/*
 !/out/figures/f*.png
+!/hourly/
+/hourly/*
+!/hourly/*.py
+!/out_hourly/
+/out_hourly/*
+!/out_hourly/model.joblib
+!/out_hourly/results.json
+!/out_hourly/test_predictions.csv
