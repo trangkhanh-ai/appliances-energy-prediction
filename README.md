@@ -1,8 +1,8 @@
 # Dự báo điện năng thiết bị trong 60 phút tiếp theo
 
-Nhóm 04 dự báo trực tiếp một tổng điện năng tính bằng Wh cho giờ kế tiếp. Ví dụ, lúc 16:00 mô hình dùng số đo đã có để ước lượng điện năng thiết bị trong khoảng 16:00–17:00. Kết quả thực đo của khoảng này chỉ xuất hiện trên demo khi đồng hồ phát lại đến 17:00.
+Nhóm 04 dự báo trực tiếp một tổng điện năng tính bằng Wh cho giờ kế tiếp. Ví dụ, lúc 16:00 mô hình dùng số đo đã có để ước lượng điện năng thiết bị trong khoảng 16:00–17:00. Tổng số đo thực tế của khoảng này chỉ xuất hiện trên demo khi đồng hồ phát lại đến 17:00.
 
-Dữ liệu là [Appliances Energy Prediction](https://archive.ics.uci.edu/dataset/374/appliances-energy-prediction) của UCI. CSV ghi mỗi 10 phút trong một ngôi nhà tại Bỉ. Cột `Appliances` mô tả điện năng của nhóm thiết bị. Cột chiếu sáng `lights` được ghi riêng. Xem [bài báo gốc](https://orbi.umons.ac.be/handle/20.500.12907/23357).
+Dữ liệu là [Appliances Energy Prediction](https://archive.ics.uci.edu/dataset/374/appliances-energy-prediction) của UCI. CSV gồm 19.735 bản ghi cách nhau 10 phút, thu tại một ngôi nhà ở Bỉ. Khi tạo dữ liệu theo giờ, nhóm quy ước dấu thời gian là cuối khoảng đo và chỉ gộp giờ đủ sáu số đo. Cách này tạo 3.289 tổng giờ và 3.265 mẫu có đủ dữ liệu để dự báo và đánh giá. Cột `Appliances` mô tả điện năng của nhóm thiết bị. Cột chiếu sáng `lights` được ghi riêng. Xem [bài báo gốc](https://orbi.umons.ac.be/handle/20.500.12907/23357).
 
 ## Chạy từ notebook
 
@@ -24,13 +24,13 @@ Trên macOS/Linux, dùng `python3.12 -m venv .venv` và `.venv/bin/python`. Ch�
 
 ## Chạy demo Streamlit
 
-Repo có sẵn mô hình và số đo để phát lại trên CPU.
+Repo có sẵn mô hình và số đo để phát lại trên CPU. HGB-L1 là HistGradientBoostingRegressor của scikit-learn với hàm mất mát sai số tuyệt đối. Bản này dùng 2.612 mẫu để huấn luyện mô hình cuối, mỗi mẫu có 12 đặc trưng.
 
 ```powershell
 .venv\Scripts\python -m streamlit run hourly/dashboard.py --server.address 127.0.0.1 --server.port 8782
 ```
 
-Mở [Streamlit tại cổng 8782](http://127.0.0.1:8782). Bấm **Ca trong báo cáo** để đến 16:00 ngày 30/04/2016. Dự báo cho giờ tiếp theo là **798,1 Wh**. Bấm **Tiến một giờ** để thấy thực đo **2.190 Wh** và sai số tuyệt đối **1.391,9 Wh**. Đây là một giờ tiêu thụ cao mà phép so ngưỡng theo dự báo điểm bỏ sót.
+Mở [Streamlit tại cổng 8782](http://127.0.0.1:8782). Bấm **Ca trong báo cáo** để đến 16:00 ngày 30/04/2016. Dự báo cho giờ tiếp theo là **798,1 Wh**. Bấm **Tiến một giờ** để thấy mục **Tổng số đo thực tế** là **2.190 Wh** và sai số tuyệt đối **1.391,9 Wh**. Đây là một giờ tiêu thụ cao mà phép so ngưỡng theo dự báo điểm bỏ sót.
 
 ## Kết quả trên 653 giờ kiểm thử
 
@@ -40,7 +40,7 @@ Mở [Streamlit tại cổng 8782](http://127.0.0.1:8782). Bấm **Ca trong báo
 | Dùng mức tiêu thụ giờ vừa qua | 197,37 | 371,46 |
 | Dùng mức tiêu thụ cùng giờ ngày hôm qua | 260,29 | 475,11 |
 
-Mô hình giảm MAE **20,78%** so với lấy giờ vừa qua. Ở **21 giờ thực đo từ 1.740 Wh trở lên**, MAE là **1.015,56 Wh**. Nếu dùng dự báo điểm để so với cùng ngưỡng, ứng dụng có **0 báo đúng, 2 báo nhầm và 21 giờ cao bị bỏ sót**. Ngưỡng lấy từ tập huấn luyện để nghiên cứu. Người vận hành cần xem công tơ và lịch chạy thiết bị trước khi quyết định. Bài thử dùng dữ liệu lịch sử của một ngôi nhà.
+Mô hình giảm MAE **20,78%** so với lấy giờ vừa qua. Ở **21 giờ thực đo từ 1.740 Wh trở lên**, MAE là **1.015,56 Wh**. Nếu dùng dự báo điểm để so với cùng ngưỡng, ứng dụng có **0 báo đúng, 2 báo nhầm và 21 giờ cao bị bỏ sót**. Ngưỡng là phân vị 95% của tập huấn luyện. Người quản lý tòa nhà có thể xem dự báo cùng công tơ và lịch chạy thiết bị. Chỉ cân nhắc dời giờ chạy nếu việc đó không ảnh hưởng đến hoạt động của tòa nhà. Bài thử dùng dữ liệu lịch sử của một ngôi nhà.
 
 ## Tái lập
 
@@ -49,7 +49,15 @@ Mô hình giảm MAE **20,78%** so với lấy giờ vừa qua. Ở **21 giờ t
 .venv\Scripts\python -m hourly.check
 ```
 
-[Tệp số liệu](out_hourly/results.json) có kết quả phát triển, kiểm thử và sai số theo tuần. [CSV dự báo](out_hourly/test_predictions.csv) có từng mốc phát, mốc kết thúc giờ, thực đo và dự báo. [Mã nguồn theo giờ](hourly/) có xử lý dữ liệu, huấn luyện, demo và kiểm thử. Mốc tách tập được đặt theo thời gian, và mọi nhãn dùng khi huấn luyện kết thúc trước hoặc đúng tại mốc dự báo đầu TEST.
+[Tệp số liệu](out_hourly/results.json) có kết quả phát triển, kiểm thử và sai số theo tuần. [CSV dự báo](out_hourly/test_predictions.csv) có từng mốc phát, mốc kết thúc giờ, tổng số đo thực tế và dự báo. [Mã nguồn theo giờ](hourly/) có xử lý dữ liệu, huấn luyện, demo và kiểm thử. Mốc tách tập được đặt theo thời gian, và mọi nhãn dùng khi huấn luyện kết thúc trước hoặc đúng tại mốc dự báo đầu TEST.
+
+## Vẽ các hình theo giờ
+
+```powershell
+.venv\Scripts\python -m hourly.figures --output figures-hourly
+```
+
+Lệnh tạo Hình 1.1 và Hình 3.1 của báo cáo. Hai biểu đồ con trong Hình 3.1 cũng xuất hiện trong notebook 05 với nhãn **Hình 3.1.1** và **Hình 3.1.2**. Thêm `--preview` để vẽ biểu đồ đối chiếu dự báo với số đo thực tế trên 653 giờ kiểm thử.
 
 Lịch sử thí nghiệm dự báo theo bước 10 phút và phân vị nằm ở [bản 29ebd95](https://github.com/trangkhanh-ai/appliances-energy-prediction/tree/29ebd950d865b1eddce9cad803219acde072dc9d). Kết quả của hai giao thức dùng các mốc chấm khác nhau.
 

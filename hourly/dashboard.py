@@ -84,7 +84,7 @@ else:
         a.metric(f"Điện năng dự báo {now:%H:%M}–{now + HOUR:%H:%M}", number(forecast) + " Wh")
         b.metric("Ngưỡng tham khảo từ tập huấn luyện", number(bundle["threshold"]) + " Wh")
         if forecast >= bundle["threshold"]:
-            st.warning("Nên kiểm tra phụ tải. Xem lịch thiết bị, xác minh số đo công tơ và cân nhắc dời tải không thiết yếu nếu quy trình cho phép.")
+            st.warning("Dự báo cao. Hãy kiểm tra công tơ và lịch chạy thiết bị. Chỉ cân nhắc dời giờ chạy nếu việc đó không ảnh hưởng đến hoạt động của tòa nhà.")
         else:
             st.info("Dự báo dưới ngưỡng tham khảo. Tiếp tục theo dõi số đo và lịch thiết bị.")
 
@@ -102,12 +102,12 @@ else:
         pred = float(model_predict(bundle["model"], ended)[0])
         a, b, c = st.columns(3)
         a.metric("Dự báo đã phát", number(pred) + " Wh")
-        b.metric("Tổng thực đo", number(actual) + " Wh")
+        b.metric("Tổng số đo thực tế", number(actual) + " Wh")
         c.metric("Sai số tuyệt đối", number(abs(pred - actual)) + " Wh")
         if actual >= bundle["threshold"] and pred < bundle["threshold"]:
-            st.warning("Thực đo vượt ngưỡng nhưng dự báo dưới ngưỡng. Kiểm tra lịch thiết bị và số đo để tìm nguyên nhân.")
+            st.warning("Số đo thực tế đạt ngưỡng nhưng dự báo dưới ngưỡng. Hãy đối chiếu công tơ và lịch chạy thiết bị.")
         else:
-            st.caption("Sai số cho biết dự báo cách thực đo bao xa.")
+            st.caption("Sai số cho biết dự báo lệch bao nhiêu so với số đo thực tế.")
 
 with st.expander("Xem điện năng đã đo đến mốc hiện tại"):
     st.line_chart(hourly.loc[:now, "energy_wh"].tail(24), y_label="Điện năng mỗi giờ (Wh)")

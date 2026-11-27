@@ -58,9 +58,10 @@ def check_demo(bundle, report):
     at.button[1].click().run(timeout=20)
     assert not at.exception
     assert measured(at.metric[2]) == round(report["example"]["pred_wh"], 1)
+    assert at.metric[3].label == "Tổng số đo thực tế"
     assert measured(at.metric[3]) == report["example"]["actual_wh"]
     if not report["example"]["flag"]:
-        assert any("Thực đo vượt ngưỡng" in msg.value for msg in at.warning)
+        assert any("Số đo thực tế đạt ngưỡng" in msg.value for msg in at.warning)
     at.selectbox[0].set_value(bundle["test_start"].date()).run(timeout=20)
     at.selectbox[1].set_value(int(bundle["test_start"].hour)).run(timeout=20)
     assert not at.exception and len(at.metric) == 2
