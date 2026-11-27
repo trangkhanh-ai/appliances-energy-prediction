@@ -57,7 +57,7 @@ Mô hình giảm MAE **20,78%** so với lấy giờ vừa qua. Ở **21 giờ t
 .venv\Scripts\python -m hourly.figures --output figures-hourly
 ```
 
-Lệnh tạo Hình 1.1 và Hình 3.1 của báo cáo. Hai biểu đồ con trong Hình 3.1 cũng xuất hiện trong notebook 05 với nhãn **Hình 3.1.1** và **Hình 3.1.2**. Thêm `--preview` để vẽ biểu đồ đối chiếu dự báo với số đo thực tế trên 653 giờ kiểm thử.
+Lệnh tạo Hình 1.1 và Hình 3.1 của báo cáo. Hai biểu đồ con trong Hình 3.1 cũng xuất hiện trong notebook 05 với nhãn **Hình 3.1.1** và **Hình 3.1.2**. Thêm `--preview` để xuất Hình 4.3, biểu đồ đối chiếu dự báo với số đo thực tế trên 653 giờ kiểm thử. Notebook 07 cũng vẽ Hình 4.3 bằng cùng hàm và cùng dữ liệu.
 
 Lịch sử thí nghiệm dự báo theo bước 10 phút và phân vị nằm ở [bản 29ebd95](https://github.com/trangkhanh-ai/appliances-energy-prediction/tree/29ebd950d865b1eddce9cad803219acde072dc9d). Kết quả của hai giao thức dùng các mốc chấm khác nhau.
 
