@@ -10,7 +10,7 @@ from streamlit.testing.v1 import AppTest
 from hourly.forecast import (
     GROUPS, HOUR, OUTPUT, aggregate, make_features, make_samples, model_predict, partition, read_data,
 )
-from hourly.run import errors
+from hourly.run import BASELINES, daily_bootstrap, errors, span
 
 
 def check_clock():
@@ -38,12 +38,40 @@ def check_clock():
 def check_saved(test):
     bundle = joblib.load(OUTPUT / "model.joblib")
     report = json.loads((OUTPUT / "results.json").read_text(encoding="utf-8"))
-    predictions = pd.read_csv(OUTPUT / "test_predictions.csv", parse_dates=["issued_at"]).set_index("issued_at")
+    predictions = pd.read_csv(OUTPUT / "test_predictions.csv", parse_dates=["issued_at", "target_ends_at"]).set_index("issued_at")
     np.testing.assert_array_equal(test.index, predictions.index)
+    np.testing.assert_array_equal(test["target_ends_at"], predictions["target_ends_at"])
     np.testing.assert_allclose(test["actual_wh"], predictions["actual_wh"])
-    np.testing.assert_allclose(model_predict(bundle["model"], test[bundle["features"]]), predictions["pred_wh"], rtol=0, atol=1e-7)
-    np.testing.assert_allclose(errors(predictions["actual_wh"], predictions["pred_wh"])["mae"], report["metrics"]["pred_wh"]["mae"])
-    assert bundle["features"] == GROUPS[report["winner"]["group"]]
+    np.testing.assert_allclose(
+        model_predict(bundle["model"], test[bundle["features"]]), predictions["pred_wh"], rtol=0, atol=1e-7
+    )
+    assert span(predictions) == report["test"]
+    assert bundle["features"] == report["features"] == GROUPS[report["winner"]["group"]]
+    for name, feature in BASELINES.items():
+        np.testing.assert_allclose(test[feature], predictions[name])
+
+    actual = predictions["actual_wh"]
+    for name in ("pred_wh", *BASELINES):
+        for metric, value in errors(actual, predictions[name]).items():
+            np.testing.assert_allclose(value, report["metrics"][name][metric], atol=1e-7, rtol=0)
+    np.testing.assert_allclose(
+        daily_bootstrap(predictions, report["best_baseline"]), report["mae_delta_ci95"], atol=1e-7, rtol=0
+    )
+
+    threshold = bundle["threshold"]
+    assert threshold == report["threshold"]
+    flagged = predictions["pred_wh"].ge(threshold)
+    high = actual.ge(threshold)
+    pd.testing.assert_series_equal(flagged, predictions["flag"], check_names=False)
+    pd.testing.assert_series_equal(high, predictions["actual_high"], check_names=False)
+    counts = {
+        "tp": (flagged & high).sum(),
+        "fp": (flagged & ~high).sum(),
+        "fn": (~flagged & high).sum(),
+        "tn": (~flagged & ~high).sum(),
+    }
+    assert all(report["review"][key] == count for key, count in counts.items())
+    assert report["high_hours"] == high.sum()
     return bundle, report
 
 
@@ -70,4 +98,4 @@ def check_demo(bundle, report):
 if __name__ == "__main__":
     saved = check_saved(check_clock())
     check_demo(*saved)
-    print("OK: đúng lưới giờ, không dùng dữ liệu tương lai, khớp dự báo đã lưu và demo đối chiếu đúng thời điểm.")
+    print("OK: hourly data, saved forecasts, report metrics, threshold counts and Streamlit replay.")

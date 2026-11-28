@@ -1,4 +1,4 @@
-# Dự báo điện năng thiết bị trong 60 phút tiếp theo
+# Nhóm 4 - Dự báo tiêu thụ điện năng của một tòa nhà
 
 Nhóm 04 dự báo trực tiếp một tổng điện năng tính bằng Wh cho giờ kế tiếp. Ví dụ, lúc 16:00 mô hình dùng số đo đã có để ước lượng điện năng thiết bị trong khoảng 16:00–17:00. Tổng số đo thực tế của khoảng này chỉ xuất hiện trên demo khi đồng hồ phát lại đến 17:00.
 
@@ -40,7 +40,7 @@ Mở [Streamlit tại cổng 8782](http://127.0.0.1:8782). Bấm **Ca trong báo
 | Dùng mức tiêu thụ giờ vừa qua | 197,37 | 371,46 |
 | Dùng mức tiêu thụ cùng giờ ngày hôm qua | 260,29 | 475,11 |
 
-Mô hình giảm MAE **20,78%** so với lấy giờ vừa qua. Ở **21 giờ thực đo từ 1.740 Wh trở lên**, MAE là **1.015,56 Wh**. Nếu dùng dự báo điểm để so với cùng ngưỡng, ứng dụng có **0 báo đúng, 2 báo nhầm và 21 giờ cao bị bỏ sót**. Ngưỡng là phân vị 95% của tập huấn luyện. Người quản lý tòa nhà có thể xem dự báo cùng công tơ và lịch chạy thiết bị. Chỉ cân nhắc dời giờ chạy nếu việc đó không ảnh hưởng đến hoạt động của tòa nhà. Bài thử dùng dữ liệu lịch sử của một ngôi nhà.
+Mô hình giảm MAE **20,78%** so với lấy giờ vừa qua. Ở **21 giờ thực đo từ 1.740 Wh trở lên**, MAE là **1.015,56 Wh**. Nếu dùng dự báo điểm để so với cùng ngưỡng, ứng dụng có **0 báo đúng, 2 báo nhầm và 21 giờ cao bị bỏ sót**. Ngưỡng là phân vị 95% của tập huấn luyện. Người quản lý tòa nhà có thể xem dự báo cùng công tơ và lịch chạy thiết bị. Chỉ cân nhắc dời giờ chạy nếu việc đó không ảnh hưởng đến hoạt động của tòa nhà. Nhóm giữ riêng 653 giờ cuối của cùng bộ dữ liệu lịch sử để kiểm thử theo thời gian. Với 4.000 lượt bootstrap theo ngày, khoảng tin cậy 95% cho MAE của HGB-L1 trừ MAE của cách lấy giờ vừa qua là từ −52,68 đến −29,83 Wh.
 
 ## Tái lập
 
@@ -59,6 +59,6 @@ Mô hình giảm MAE **20,78%** so với lấy giờ vừa qua. Ở **21 giờ t
 
 Lệnh tạo Hình 1.1 và Hình 3.1 của báo cáo. Hai biểu đồ con trong Hình 3.1 cũng xuất hiện trong notebook 05 với nhãn **Hình 3.1.1** và **Hình 3.1.2**. Thêm `--preview` để xuất Hình 4.3, biểu đồ đối chiếu dự báo với số đo thực tế trên 653 giờ kiểm thử. Notebook 07 cũng vẽ Hình 4.3 bằng cùng hàm và cùng dữ liệu.
 
-Lịch sử thí nghiệm dự báo theo bước 10 phút và phân vị nằm ở [bản 29ebd95](https://github.com/trangkhanh-ai/appliances-energy-prediction/tree/29ebd950d865b1eddce9cad803219acde072dc9d). Kết quả của hai giao thức dùng các mốc chấm khác nhau.
+Ở phương án trước, sáu dự báo điểm tương ứng với sáu khoảng 10 phút. Nhóm mô hình riêng ở [bản 29ebd95](https://github.com/trangkhanh-ai/appliances-energy-prediction/tree/29ebd950d865b1eddce9cad803219acde072dc9d) dự báo P10, P50 và P90 của tổng điện năng 60 phút. P50 là trung vị. Hai phương án dùng mốc phát và tập đánh giá khác nhau.
 
 Đồ án học phần Ứng dụng trí tuệ nhân tạo trong công nghiệp · Nguyễn Bảo Duy, Trang Mai Quốc Khánh, Lê Trần Nhật Huy.
