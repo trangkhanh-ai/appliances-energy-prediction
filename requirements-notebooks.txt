@@ -1,4 +1,13 @@
--r requirements-demo.txt
+# Môi trường Python 3.12 dùng để tái lập báo cáo và chạy notebook, demo.
+numpy==2.5.3
+pandas==3.0.5
+scipy==1.18.1
+scikit-learn==1.9.1
+joblib==1.5.3
+threadpoolctl==3.7.0
+matplotlib==3.10.8
+matplotlib-inline==0.2.2
+streamlit==1.66.1
 nbformat==5.10.4
 nbclient==0.10.2
 ipykernel==6.30.1

@@ -1,2 +1,0 @@
-# Cài sau requirements-notebooks.txt nếu cần tái lập LSTM.
-torch==2.11.0

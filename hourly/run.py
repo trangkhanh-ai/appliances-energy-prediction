@@ -23,7 +23,7 @@ def errors(actual, prediction):
 
 
 def daily_bootstrap(predictions, baseline):
-    # Lấy mẫu theo ngày liền kề bên trong từng cụm, giữ các giờ trong ngày đi cùng nhau.
+    # Lấy lại các ngày có hoàn lại, giữ các giờ trong mỗi ngày đi cùng nhau.
     delta = (predictions["pred_wh"] - predictions["actual_wh"]).abs()
     delta -= (predictions[baseline] - predictions["actual_wh"]).abs()
     days = delta.groupby(predictions.index.normalize()).agg(["sum", "size"])
@@ -31,6 +31,28 @@ def daily_bootstrap(predictions, baseline):
     draws = rng.integers(len(days), size=(4000, len(days)))
     distribution = days["sum"].to_numpy()[draws].sum(axis=1) / days["size"].to_numpy()[draws].sum(axis=1)
     return [float(v) for v in np.quantile(distribution, [0.025, 0.975])]
+
+
+def evaluation_breakdown(predictions):
+    """Tính các số liệu bổ sung trong Chương 4 và bảng theo dõi theo tuần."""
+    absolute_error = (predictions["pred_wh"] - predictions["actual_wh"]).abs()
+    by_load = {}
+    for label, high in (("below_threshold", False), ("at_or_above_threshold", True)):
+        group = predictions.loc[predictions["actual_high"].eq(high)]
+        model = errors(group["actual_wh"], group["pred_wh"])
+        by_load[label] = {
+            "n": len(group), "model_mae": model["mae"], "model_bias": model["bias"],
+            "last_hour_mae": errors(group["actual_wh"], group["last_hour"])["mae"],
+        }
+    return {
+        "absolute_error_quantiles": {"p50": float(absolute_error.median()),
+                                     "p90": float(absolute_error.quantile(0.9))},
+        "by_load": by_load,
+        "weekly": [
+            {"week_end": str(k.date()), "n": len(g), **errors(g["actual_wh"], g["pred_wh"])}
+            for k, g in predictions.groupby(pd.Grouper(freq="W-SUN")) if len(g)
+        ],
+    }
 
 
 def span(data):
@@ -99,10 +121,7 @@ def run():
                     "actual_wh": float(example["actual_wh"]), "flag": bool(example["flag"])},
         "worst": {"issued_at": str(largest), "pred_wh": float(p.at[largest, "pred_wh"]),
                   "actual_wh": float(p.at[largest, "actual_wh"])},
-        "weekly": [
-            {"week_end": str(k.date()), "n": len(g), **errors(g["actual_wh"], g["pred_wh"])}
-            for k, g in p.groupby(pd.Grouper(freq="W-SUN")) if len(g)
-        ],
+        **evaluation_breakdown(p),
     }
     OUTPUT.mkdir(exist_ok=True)
     (OUTPUT / "results.json").write_text(json.dumps(result, indent=2, allow_nan=False) + "\n", encoding="utf-8")

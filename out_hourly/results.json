@@ -265,6 +265,24 @@
     "pred_wh": 562.0859679537145,
     "actual_wh": 3200.0
   },
+  "absolute_error_quantiles": {
+    "p50": 48.36089587541284,
+    "p90": 455.9788551760262
+  },
+  "by_load": {
+    "below_threshold": {
+      "n": 632,
+      "model_mae": 127.79573474711643,
+      "model_bias": -15.332489648888124,
+      "last_hour_mae": 176.45569620253164
+    },
+    "at_or_above_threshold": {
+      "n": 21,
+      "model_mae": 1015.5579032393189,
+      "model_bias": -1015.5579032393189,
+      "last_hour_mae": 826.6666666666666
+    }
+  },
   "weekly": [
     {
       "week_end": "2016-05-01",
