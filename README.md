@@ -70,7 +70,7 @@ Trong VS Code, mở thư mục gốc của kho, cài phần mở rộng **Python
 | Notebook | Việc thực hiện | Đối chiếu trong báo cáo |
 | --- | --- | --- |
 | [01 · Dữ liệu theo giờ](notebooks/01_du_lieu_theo_gio.ipynb) | Kiểm dữ liệu UCI, gộp giờ, tạo đặc trưng và nhãn, chia TRAIN/TEST. | Chương 3, Hình 3.1–3.2, Bảng 3.2–3.6 |
-| [02 · Huấn luyện dự báo trực tiếp](notebooks/02_huan_luyen_du_bao_truc_tiep.ipynb) | Thử 15 cấu hình trong TRAIN, huấn luyện lại mô hình đã chọn và ghi tệp vào `out_hourly/`. | Bảng 4.1 và C.1 |
+| [02 · Huấn luyện dự báo trực tiếp](notebooks/02_huan_luyen_du_bao_truc_tiep.ipynb) | Xem MAE theo hai lượt của cả 15 cấu hình, biểu đồ chọn cấu hình, rồi huấn luyện lại và ghi kết quả vào `out_hourly/`. | Bảng 4.1 và C.1 |
 | [03 · Đánh giá dự báo theo giờ](notebooks/03_danh_gia_du_bao_theo_gio.ipynb) | Tính lại MAE, RMSE, sai lệch trung bình, kiểm ngưỡng, xem các ca cụ thể và sai số theo tuần. | Bảng 4.2–4.5 và 5.3, Hình 4.1–4.3 và 5.4 |
 | [04 · Demo và kiểm thử](notebooks/04_demo_du_bao_theo_gio.ipynb) | Đối chiếu từng dự báo TEST với mô hình và kiểm thời điểm thực đo hiển thị trên Streamlit. | Hình 5.2–5.3, Phụ lục C.4 |
 
