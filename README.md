@@ -1,89 +1,140 @@
-# Nhóm 04 – Dự báo tiêu thụ điện năng của một tòa nhà
+# Nhóm 04 · Dự báo tiêu thụ điện năng của một tòa nhà
 
-Đồ án dự báo **tổng điện năng của nhóm thiết bị trong giờ kế tiếp** bằng một mô hình HGB-L1. Ví dụ, lúc 16:00 mô hình dùng dữ liệu đã có đến 16:00 để dự báo lượng điện tiêu thụ trong khoảng 16:00–17:00. Kết quả là một giá trị tính bằng Wh. Đến 17:00, khi có đủ số đo, demo mới đối chiếu dự báo đó với tổng thực đo của cùng giờ.
+Mỗi đầu giờ, mô hình HGB-L1 dùng số đo đã có để dự báo **một tổng điện năng của nhóm thiết bị trong 60 phút tiếp theo**, tính bằng Wh. Ví dụ, lúc 16:00 mô hình dự báo cho 16:00–17:00. Đến 17:00, khi có đủ số đo, ứng dụng mới đối chiếu dự báo với tổng điện năng thực tế của cùng giờ.
 
-Kho mã nguồn này đi cùng báo cáo Nhóm 04 ngày **30/11/2026**. Mở các notebook trên GitHub để xem kết quả đã lưu hoặc chạy lại toàn bộ quy trình trên máy.
+Trên **653 giờ kiểm thử**, mô hình đạt **MAE 156,35 Wh**, giảm **20,78%** so với cách lấy số đo giờ vừa qua. Quy tắc nhắc kiểm tra theo ngưỡng 1.740 Wh bỏ sót cả 21 giờ tiêu thụ cao trong tập này. Demo Streamlit phát lại dữ liệu của một ngôi nhà ở Bỉ. Nhóm chưa kiểm chứng quy tắc trên công tơ trực tuyến hoặc đo hiệu quả can thiệp tại tòa nhà.
 
-## 1. Dữ liệu và cách tạo mẫu
+## Luồng của dự án
 
-Nguồn là bộ [Appliances Energy Prediction của UCI](https://archive.ics.uci.edu/dataset/374/appliances-energy-prediction), doi:10.24432/C5VC8G. Tệp [energydata_complete.csv](data/energydata_complete.csv) có **19.735 dòng, 29 cột**, từ 17:00 ngày 11/01/2016 đến 18:00 ngày 27/05/2016, tại một ngôi nhà ở Bỉ. Xem [mô tả các cột](data/variables%20description.txt) và [bài báo gốc](https://orbi.umons.ac.be/handle/20.500.12907/23357).
+```mermaid
+flowchart TD
+    Raw["UCI CSV · 19.735 bản ghi cách nhau 10 phút"]
+    Prepare["01 · Gộp giờ, tạo đầu vào và nhãn"]
+    Train["02 · Thử 15 cấu hình, huấn luyện một HGB-L1"]
+    Model["Mô hình đã lưu"]
+    Results["653 dự báo TEST và bảng chỉ số"]
+    Evaluate["03 · Đọc sai số, ca dự báo và biểu đồ"]
+    Demo["Streamlit · Phát dự báo đầu giờ, đối chiếu cuối giờ"]
+    Verify["04 · Kiểm dữ liệu, dự báo đã lưu và giao diện"]
 
-- Mỗi giá trị trong cột `Appliances` là điện năng của một khoảng 10 phút, tính bằng Wh. Cột `lights` ghi điện chiếu sáng riêng.
-- Với quy ước dấu thời gian là cuối khoảng đo, tổng của giờ 16:00–17:00 là tổng sáu số đo lúc 16:10, 16:20, …, 17:00. Chỉ giữ giờ đủ sáu số đo. Nhiệt độ và độ ẩm theo giờ là trung bình của sáu giá trị.
-- Có **3.289 giờ đầy đủ** và **3.265 mẫu dự báo có nhãn** sau khi loại những mốc thiếu lịch sử hoặc chưa có tổng thực đo của giờ kế tiếp. TRAIN có 2.612 mẫu, TEST có 653 mẫu. Mốc phát đầu tiên của TEST là 13:00 ngày 30/04/2016.
-- Mỗi hàng đầu vào của mô hình cuối gồm sáu biến lịch sử điện năng, bốn biến mã hóa giờ và thứ, hai biến cảm biến ngoài nhà `T6` và `RH_6`. Ví dụ, `lag_24h` ở mốc 16:00 hôm nay lấy tổng của 16:00–17:00 hôm qua.
-
-## 2. Huấn luyện và kiểm thử
-
-Nhóm thử **15 cấu hình** gồm năm nhóm đầu vào và ba mức số lá tối đa (7, 15, 31). Hai lượt phát triển dùng lần lượt 1.632 và 2.122 mẫu huấn luyện, mỗi lượt chấm trên 490 giờ liền sau. Mọi nhãn huấn luyện đều kết thúc trước hoặc đúng lúc bắt đầu giai đoạn đánh giá tiếp theo.
-
-Mô hình được chọn dùng `HistGradientBoostingRegressor` với hàm mất mát sai số tuyệt đối (`absolute_error`), 12 đặc trưng và tối đa 7 lá mỗi cây. MAE hai lượt phát triển là 179,27 và 186,58 Wh, trung bình 182,93 Wh. Cấu hình chỉ dùng lịch sử điện năng có kết quả gần bằng. Sau khi chốt cấu hình, nhóm huấn luyện lại trên 2.612 mẫu TRAIN và đánh giá trên 653 mẫu TEST.
-
-| Cách dự báo | MAE (Wh) | RMSE (Wh) | Sai lệch trung bình (Wh) |
-| --- | ---: | ---: | ---: |
-| HGB-L1 trực tiếp | **156,35** | **307,62** | −47,50 |
-| Dùng mức giờ vừa qua | 197,37 | 371,46 | 1,23 |
-| Dùng mức cùng giờ hôm qua | 260,29 | 475,11 | 0,51 |
-
-MAE giảm **20,78%** so với cách lấy số đo giờ vừa qua. Khoảng tin cậy bootstrap 95% của chênh lệch MAE là **−52,68 đến −29,83 Wh**, tính từ 4.000 lượt lấy lại mẫu theo ngày. Sai lệch âm cho biết mô hình dự báo thấp hơn thực đo khi tính trung bình trên TEST.
-
-Ngưỡng tham khảo **1.740 Wh** lấy từ phân vị 95% của nhãn TRAIN. Trên TEST, quy tắc so dự báo với ngưỡng có **0 báo đúng, 2 báo nhầm và 21 bỏ sót**. MAE của HGB-L1 trên 21 giờ thực đo đạt ngưỡng là **1.015,56 Wh**. Khi xem dự báo, người quản lý cần đọc cùng số đo công tơ và lịch chạy thiết bị. Đây là kết quả phát lại dữ liệu của một ngôi nhà, trong phạm vi thời gian của bộ dữ liệu.
-
-## 3. Mở notebook theo thứ tự
-
-Bốn notebook trong thư mục `notebooks/` đi theo quy trình của báo cáo: chuẩn bị dữ liệu, huấn luyện, đánh giá và kiểm tra demo. Mở từ 01 đến 04 khi chạy lại từ đầu.
-
-| Notebook | Vai trò |
-| --- | --- |
-| [01 · Dữ liệu theo giờ](notebooks/01_du_lieu_theo_gio.ipynb) | Kiểm tra dữ liệu gốc, cộng sáu số đo thành tổng giờ, tạo đầu vào và nhãn, chia tập theo thời gian. |
-| [02 · Huấn luyện dự báo trực tiếp](notebooks/02_huan_luyen_du_bao_truc_tiep.ipynb) | Chạy 15 cấu hình qua hai lượt, chọn mô hình và tạo lại ba tệp trong `out_hourly/`. |
-| [03 · Đánh giá dự báo theo giờ](notebooks/03_danh_gia_du_bao_theo_gio.ipynb) | Tính lại sai số từ CSV, xem kết quả theo ngưỡng, ba ca trong báo cáo và MAE theo tuần. |
-| [04 · Demo và kiểm thử](notebooks/04_demo_du_bao_theo_gio.ipynb) | So mô hình với dự báo đã lưu và kiểm tra thời điểm giao diện hiển thị thực đo. |
-
-Để chạy trên máy, dùng **Python 3.12**. Từ thư mục gốc của kho, chạy trên Windows PowerShell:
-
-```powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\python -m pip install -r requirements-notebooks.txt
+    Raw --> Prepare --> Train
+    Train --> Model
+    Train --> Results
+    Results --> Evaluate
+    Raw --> Demo
+    Model --> Demo
+    Model --> Verify
+    Results --> Verify
+    Demo --> Verify
 ```
 
-Trên macOS hoặc Linux, tạo môi trường bằng `python3.12 -m venv .venv` và thay đường dẫn Python trong các lệnh bằng `.venv/bin/python`. Trong VS Code, cài phần mở rộng Python và Jupyter, mở notebook 01, chọn kernel thuộc `.venv`, rồi bấm **Run All** cho từng notebook. Notebook 02 huấn luyện lại trên CPU và ghi đè kết quả theo giờ. Có thể mở thẳng notebook 03 và 04 để đọc kết quả đã lưu.
+Notebook 01 minh họa bước chuẩn bị. Notebook 02 và demo gọi lại các hàm gộp giờ, tạo đặc trưng trong `hourly/forecast.py`. Demo đọc CSV gốc và mô hình đã lưu để tính dự báo tại mốc được chọn. Notebook 03 đọc các dự báo đã lưu để tính lại bảng kết quả.
 
-Để tái lập đúng số đã công bố, nhóm dùng Windows x64 với Python 3.12.3 và các gói ở trên. GitHub kiểm tra mô hình và kết quả đã lưu trên Windows và Linux. Bước huấn luyện lại để đối chiếu báo cáo chạy trên Windows, vì một lần huấn luyện trên Linux đã chọn cấu hình khác. Trên Linux hoặc macOS, chạy bước kiểm tra với các tệp đã lưu trước khi huấn luyện lại.
+## Chạy nhanh demo
 
-## 4. Chạy demo Streamlit
+Kho đã kèm dữ liệu, mô hình và kết quả của lần chạy dùng trong báo cáo. Có thể mở demo ngay sau khi cài môi trường.
 
-Từ thư mục gốc của kho:
+**Windows PowerShell**
 
 ```powershell
+git clone https://github.com/trangkhanh-ai/appliances-energy-prediction.git
+cd appliances-energy-prediction
+py -3.12 -m venv .venv
+.\.venv\Scripts\python -m pip install -r requirements-notebooks.txt
 .\.venv\Scripts\python -m streamlit run hourly/dashboard.py --server.address 127.0.0.1 --server.port 8782
 ```
 
-Mở [demo tại cổng 8782](http://127.0.0.1:8782) rồi làm theo hai bước:
+**macOS hoặc Linux**
 
-1. Bấm **Ca trong báo cáo**. Đồng hồ đến 16:00 ngày 30/04/2016. Phần trên dự báo **798,1 Wh** cho 16:00–17:00. Nếu thấy số đo ở phần dưới, đó là số đo của giờ **15:00–16:00**.
-2. Bấm **Tiến một giờ**. Phần đối chiếu lúc 17:00 hiển thị thực đo **2.190,0 Wh** và sai số **1.391,9 Wh** cho 16:00–17:00. Bảng đánh giá dùng hai chữ số thập phân (dự báo **798,05 Wh**), còn demo hiển thị một chữ số thập phân.
+```bash
+git clone https://github.com/trangkhanh-ai/appliances-energy-prediction.git
+cd appliances-energy-prediction
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements-notebooks.txt
+.venv/bin/python -m streamlit run hourly/dashboard.py --server.address 127.0.0.1 --server.port 8782
+```
 
-Demo dùng mô hình và dữ liệu có sẵn trong kho. Nếu cổng 8782 đang bận, đổi `--server.port` sang cổng khác.
+Nếu đã có bản sao cục bộ, mở thư mục đó thay cho hai dòng `git clone` và `cd`. Mở [Streamlit tại 127.0.0.1:8782](http://127.0.0.1:8782). Nếu cổng đang được dùng, đổi `--server.port` và mở địa chỉ tương ứng.
 
-## 5. Tái lập từ dòng lệnh
+| Thao tác | Dự báo ở phần trên | Số đo ở phần đối chiếu |
+| --- | --- | --- |
+| Bấm **Ca trong báo cáo** để đến **16:00 ngày 30/04/2016** | **798,1 Wh** cho 16:00–17:00 | **1.110,0 Wh** thuộc giờ trước, 15:00–16:00 |
+| Bấm **Tiến một giờ** để đến **17:00** | **1.323,1 Wh** cho 17:00–18:00 | Dự báo đã phát **798,1 Wh**, thực đo **2.190,0 Wh** và sai số **1.391,9 Wh** cho 16:00–17:00 |
+
+Bảng báo cáo ghi dự báo 798,05 Wh và sai số 1.391,95 Wh. Giao diện tính sai số từ số gốc rồi làm tròn đến một chữ số thập phân. Xem Hình 5.2–5.3, trang 23–24 của báo cáo.
+
+## Bốn notebook theo thứ tự
+
+Trong VS Code, mở thư mục gốc của kho, cài phần mở rộng **Python** và **Jupyter**, rồi chọn kernel Python của `.venv`. Dùng **Run All** cho từng notebook. Để đọc kết quả đã công bố, có thể mở thẳng notebook 03 hoặc 04.
+
+| Notebook | Việc thực hiện | Đối chiếu trong báo cáo |
+| --- | --- | --- |
+| [01 · Dữ liệu theo giờ](notebooks/01_du_lieu_theo_gio.ipynb) | Kiểm dữ liệu UCI, gộp giờ, tạo đặc trưng và nhãn, chia TRAIN/TEST. | Chương 3, Hình 3.1–3.2, Bảng 3.2–3.6 |
+| [02 · Huấn luyện dự báo trực tiếp](notebooks/02_huan_luyen_du_bao_truc_tiep.ipynb) | Thử 15 cấu hình trong TRAIN, huấn luyện lại mô hình đã chọn và ghi tệp vào `out_hourly/`. | Bảng 4.1 và C.1 |
+| [03 · Đánh giá dự báo theo giờ](notebooks/03_danh_gia_du_bao_theo_gio.ipynb) | Tính lại MAE, RMSE, sai lệch trung bình, kiểm ngưỡng, xem các ca cụ thể và sai số theo tuần. | Bảng 4.2–4.5 và 5.3, Hình 4.1–4.3 và 5.4 |
+| [04 · Demo và kiểm thử](notebooks/04_demo_du_bao_theo_gio.ipynb) | Đối chiếu từng dự báo TEST với mô hình và kiểm thời điểm thực đo hiển thị trên Streamlit. | Hình 5.2–5.3, Phụ lục C.4 |
+
+Notebook 02 ghi đè các kết quả theo giờ khi chạy. Để tái lập đúng số đã công bố, nhóm dùng **Windows x64, Python 3.12.3** với phiên bản thư viện ghim trong [requirements-notebooks.txt](requirements-notebooks.txt). Một lần huấn luyện lại trên Linux đã chọn cấu hình khác. Trên Linux hoặc macOS, nên kiểm tra các tệp đã lưu trước khi huấn luyện lại.
+
+## Dữ liệu và cách huấn luyện
+
+Nguồn là bộ **Appliances Energy Prediction**, ghi tại một ngôi nhà ở Bỉ từ 17:00 ngày 11/01/2016 đến 18:00 ngày 27/05/2016. Tệp có 19.735 dòng và 29 cột. `Appliances` là điện năng thiết bị trong từng khoảng 10 phút. Điện chiếu sáng được ghi riêng ở cột `lights`. [Bộ dữ liệu UCI](https://archive.ics.uci.edu/dataset/374/appliances-energy-prediction) · [Mô tả cột](data/variables%20description.txt) · [Bài báo gốc](https://orbi.umons.ac.be/handle/20.500.12907/23357)
+
+- **Gộp và gắn nhãn.** Nhóm quy ước dấu thời gian là cuối khoảng đo. Tổng 16:00–17:00 là sáu giá trị từ 16:10 đến 17:00. Lúc phát dự báo 16:00, tổng giờ này chưa có và chỉ dùng làm nhãn khi học hoặc khi chấm. Nhóm có **3.289 giờ đủ số đo** và **3.265 mẫu có đủ đầu vào và nhãn**.
+- **Chia theo thời gian.** **2.612 mẫu đầu (80%)** dùng để chọn cấu hình và huấn luyện. **653 mẫu cuối (20%)** dùng để kiểm thử với mô hình đã chốt. Mốc phát TEST đầu tiên là 13:00 ngày 30/04/2016. Ở mỗi mốc TEST, mô hình có thể dùng số đo của những giờ đã kết thúc.
+- **Chọn cấu hình.** Nhóm thử năm bộ đầu vào với ba mức số lá tối đa (7, 15 và 31). Hai lượt phát triển dùng lần lượt 1.632 và 2.122 mẫu để học rồi chấm trên 490 giờ liền sau mỗi lượt. Cấu hình được chọn đạt MAE trung bình **182,93 Wh** qua hai lượt và gần bằng cấu hình chỉ dùng lịch sử điện năng.
+- **Huấn luyện mô hình cuối.** HGB-L1 dùng `HistGradientBoostingRegressor` với hàm mất mát sai số tuyệt đối và tối đa 7 lá mỗi cây. Bộ **12 đặc trưng** gồm 6 biến lịch sử điện năng, 4 biến mã hóa giờ và thứ, 2 biến nhiệt độ và độ ẩm đo ngay ngoài nhà (`T6`, `RH_6`). Nhóm dùng giá trị cảm biến trung bình của giờ vừa kết thúc.
+
+## Kết quả kiểm thử
+
+Ba cách dự báo được chấm trên cùng 653 giờ. Hai cách tham chiếu lấy tổng điện năng của **giờ vừa qua** hoặc của **cùng khung giờ hôm qua**.
+
+| Cách dự báo | MAE (Wh) | RMSE (Wh) | Sai lệch trung bình (Wh) |
+| --- | ---: | ---: | ---: |
+| **HGB-L1** | **156,35** | **307,62** | −47,50 |
+| Giờ vừa qua | 197,37 | 371,46 | +1,23 |
+| Cùng giờ hôm qua | 260,29 | 475,11 | +0,51 |
+
+MAE là độ lệch tuyệt đối trung bình. RMSE nhạy hơn với các giờ sai nhiều. Sai lệch trung bình được tính bằng dự báo trừ thực đo. Với 4.000 lượt bootstrap theo ngày, khoảng tin cậy 95% của **MAE HGB-L1 trừ MAE giờ vừa qua** là **−52,68 đến −29,83 Wh**. Mức giảm 20,78% mô tả sai số dự báo trên tập kiểm thử của ngôi nhà trong dữ liệu.
+
+| Mức tiêu thụ theo thực đo | Số giờ | MAE HGB-L1 (Wh) | MAE giờ vừa qua (Wh) |
+| --- | ---: | ---: | ---: |
+| Dưới 1.740 Wh | 632 | 127,80 | 176,46 |
+| Từ 1.740 Wh trở lên | 21 | 1.015,56 | 826,67 |
+
+**1.740 Wh** là phân vị 95% của nhãn TRAIN, dùng làm ngưỡng tham khảo. So dự báo điểm với ngưỡng cho **0 báo đúng, 2 báo nhầm, 21 bỏ sót và 630 giờ đúng dưới ngưỡng**. MAE chung giảm chủ yếu nhờ nhóm dưới ngưỡng. Để xem chi tiết từng ca, mở [CSV dự báo TEST](out_hourly/test_predictions.csv) hoặc notebook 03.
+
+## Tái lập và kiểm tra từ terminal
+
+Chạy tại thư mục gốc sau khi cài môi trường. Khối lệnh dùng Windows PowerShell. Trên macOS hoặc Linux, dùng `.venv/bin/python` thay cho `.\.venv\Scripts\python`.
 
 ```powershell
+# Kiểm tra mô hình, dữ liệu và kết quả có sẵn trong Git
+.\.venv\Scripts\python -m hourly.check
+
+# Huấn luyện lại từ CSV và kiểm tra ba tệp vừa tạo
 .\.venv\Scripts\python -m hourly.run
 .\.venv\Scripts\python -m hourly.check
+
+# Xuất sơ đồ vận hành, biểu đồ phân bố và hình phân tán TEST
 .\.venv\Scripts\python -m hourly.figures --output figures-hourly --preview
 ```
 
-`hourly.run` tạo lại mô hình, dự báo và thống kê từ CSV gốc. `hourly.check` kiểm tra phép cộng giờ, việc chỉ dùng dữ liệu đã có, kết quả trên từng dòng CSV, số liệu trong báo cáo và thao tác trên Streamlit. Lệnh cuối xuất Hình 1.1, 3.1 và 4.3. Các notebook 01 và 03 cũng tạo biểu đồ để đối chiếu phần dữ liệu và đánh giá.
+`hourly.check` kiểm phép gộp và nhãn theo giờ, thay đổi dữ liệu sau mốc phát để kiểm đặc trưng, so dự báo từ mô hình với từng dòng CSV và đối chiếu các chỉ số của báo cáo. AppTest kiểm thao tác phát lại và thời điểm hiển thị thực đo. [GitHub Actions](.github/workflows/checks.yml) kiểm tệp đã lưu trên Windows và Linux, đồng thời huấn luyện lại trên Windows.
 
-| Vị trí | Nội dung |
+## Tra cứu mã và kết quả
+
+| Tệp | Vai trò |
 | --- | --- |
-| [hourly/forecast.py](hourly/forecast.py) | Đọc CSV, gộp giờ, tạo đặc trưng, tạo nhãn và chia tập. |
-| [hourly/run.py](hourly/run.py) | Chọn cấu hình, huấn luyện lại và tính sai số trên TEST. |
-| [hourly/dashboard.py](hourly/dashboard.py) | Phát lại dự báo đầu giờ và đối chiếu thực đo sau khi giờ kết thúc. |
-| [hourly/check.py](hourly/check.py) | Kiểm chứng số liệu báo cáo, mốc thời gian và giao diện. |
-| [out_hourly/results.json](out_hourly/results.json) | Cấu hình, mốc chia tập, chỉ số, sai số theo mức tải và theo tuần. |
-| [out_hourly/test_predictions.csv](out_hourly/test_predictions.csv) | 653 dự báo. `issued_at` là mốc phát, `target_ends_at` là mốc kết thúc, `actual_wh` và `pred_wh` là tổng thực đo và dự báo. `flag` và `actual_high` cho biết giá trị tương ứng có đạt ngưỡng hay không. |
-| [out_hourly/model.joblib](out_hourly/model.joblib) | Mô hình HGB-L1 đã huấn luyện và thông tin cần để chạy demo. |
+| [data/energydata_complete.csv](data/energydata_complete.csv) | Dữ liệu UCI gốc để chuẩn bị mẫu, huấn luyện và phát lại. |
+| [hourly/forecast.py](hourly/forecast.py) | Đọc CSV, gộp giờ, tạo đầu vào và nhãn, chia theo thời gian và định nghĩa HGB-L1. |
+| [hourly/run.py](hourly/run.py) | Chọn cấu hình trên TRAIN, huấn luyện lại, chấm TEST và ghi kết quả. |
+| [hourly/dashboard.py](hourly/dashboard.py) | Chạy giao diện Streamlit và đối chiếu khi đồng hồ mô phỏng đi qua giờ cần dự báo. |
+| [hourly/check.py](hourly/check.py) · [hourly/figures.py](hourly/figures.py) | Kiểm tra dữ liệu, mô hình, chỉ số và giao diện. Xuất các hình chính từ dữ liệu và dự báo đã lưu. |
+| [out_hourly/model.joblib](out_hourly/model.joblib) | Mô hình, danh sách đặc trưng, ngưỡng và thông tin cần cho demo. |
+| [out_hourly/results.json](out_hourly/results.json) | Thống kê dữ liệu, cấu hình, mốc chia tập, khoảng bootstrap và kết quả theo ngưỡng, theo tuần. |
+| [out_hourly/test_predictions.csv](out_hourly/test_predictions.csv) | 653 dòng dự báo để kiểm từng giờ. |
+
+**Ví dụ tra ca Streamlit trong CSV.** Lọc `issued_at` bằng `2016-04-30 16:00:00`. `target_ends_at` là mốc kết thúc 17:00. `pred_wh` và `actual_wh` là các tổng của 16:00–17:00. `flag` cho biết dự báo đạt ngưỡng, còn `actual_high` cho biết thực đo đạt ngưỡng. Ca này có `flag=False` và `actual_high=True`, nên được tính là bỏ sót.
 
 Đồ án học phần Ứng dụng trí tuệ nhân tạo trong công nghiệp · Nguyễn Bảo Duy, Trang Mai Quốc Khánh, Lê Trần Nhật Huy.
