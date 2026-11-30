@@ -47,6 +47,8 @@ py -3.12 -m venv .venv
 
 Trên macOS hoặc Linux, tạo môi trường bằng `python3.12 -m venv .venv` và thay đường dẫn Python trong các lệnh bằng `.venv/bin/python`. Trong VS Code, cài phần mở rộng Python và Jupyter, mở notebook 05, chọn kernel thuộc `.venv`, rồi bấm **Run All** cho từng notebook. Notebook 06 huấn luyện lại trên CPU và ghi đè kết quả theo giờ. Có thể mở thẳng notebook 07 và 08 để đọc kết quả đã lưu.
 
+Để tái lập đúng số đã công bố, nhóm dùng Windows x64 với Python 3.12.3 và các gói ở trên. GitHub kiểm tra mô hình và kết quả đã lưu trên Windows và Linux. Bước huấn luyện lại để đối chiếu báo cáo chạy trên Windows, vì một lần huấn luyện trên Linux đã chọn cấu hình khác. Trên Linux hoặc macOS, chạy bước kiểm tra với các tệp đã lưu trước khi huấn luyện lại.
+
 ## 4. Chạy demo Streamlit
 
 Từ thư mục gốc của kho:
