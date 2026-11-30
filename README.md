@@ -31,12 +31,14 @@ Ngưỡng tham khảo **1.740 Wh** lấy từ phân vị 95% của nhãn TRAIN. 
 
 ## 3. Mở notebook theo thứ tự
 
+Bốn notebook trong thư mục `notebooks/` đi theo quy trình của báo cáo: chuẩn bị dữ liệu, huấn luyện, đánh giá và kiểm tra demo. Mở từ 01 đến 04 khi chạy lại từ đầu.
+
 | Notebook | Vai trò |
 | --- | --- |
-| [05 · Dữ liệu theo giờ](notebooks/hourly/05_du_lieu_theo_gio.ipynb) | Kiểm tra dữ liệu gốc, cộng sáu số đo thành tổng giờ, tạo đầu vào và nhãn, chia tập theo thời gian. |
-| [06 · Huấn luyện dự báo trực tiếp](notebooks/hourly/06_huan_luyen_du_bao_truc_tiep.ipynb) | Chạy 15 cấu hình qua hai lượt, chọn mô hình và tạo lại ba tệp trong `out_hourly/`. |
-| [07 · Đánh giá dự báo theo giờ](notebooks/hourly/07_danh_gia_du_bao_theo_gio.ipynb) | Tính lại sai số từ CSV, xem kết quả theo ngưỡng, ba ca trong báo cáo và MAE theo tuần. |
-| [08 · Demo và kiểm thử](notebooks/hourly/08_demo_du_bao_theo_gio.ipynb) | So mô hình với dự báo đã lưu và kiểm tra thời điểm giao diện hiển thị thực đo. |
+| [01 · Dữ liệu theo giờ](notebooks/01_du_lieu_theo_gio.ipynb) | Kiểm tra dữ liệu gốc, cộng sáu số đo thành tổng giờ, tạo đầu vào và nhãn, chia tập theo thời gian. |
+| [02 · Huấn luyện dự báo trực tiếp](notebooks/02_huan_luyen_du_bao_truc_tiep.ipynb) | Chạy 15 cấu hình qua hai lượt, chọn mô hình và tạo lại ba tệp trong `out_hourly/`. |
+| [03 · Đánh giá dự báo theo giờ](notebooks/03_danh_gia_du_bao_theo_gio.ipynb) | Tính lại sai số từ CSV, xem kết quả theo ngưỡng, ba ca trong báo cáo và MAE theo tuần. |
+| [04 · Demo và kiểm thử](notebooks/04_demo_du_bao_theo_gio.ipynb) | So mô hình với dự báo đã lưu và kiểm tra thời điểm giao diện hiển thị thực đo. |
 
 Để chạy trên máy, dùng **Python 3.12**. Từ thư mục gốc của kho, chạy trên Windows PowerShell:
 
@@ -45,7 +47,7 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python -m pip install -r requirements-notebooks.txt
 ```
 
-Trên macOS hoặc Linux, tạo môi trường bằng `python3.12 -m venv .venv` và thay đường dẫn Python trong các lệnh bằng `.venv/bin/python`. Trong VS Code, cài phần mở rộng Python và Jupyter, mở notebook 05, chọn kernel thuộc `.venv`, rồi bấm **Run All** cho từng notebook. Notebook 06 huấn luyện lại trên CPU và ghi đè kết quả theo giờ. Có thể mở thẳng notebook 07 và 08 để đọc kết quả đã lưu.
+Trên macOS hoặc Linux, tạo môi trường bằng `python3.12 -m venv .venv` và thay đường dẫn Python trong các lệnh bằng `.venv/bin/python`. Trong VS Code, cài phần mở rộng Python và Jupyter, mở notebook 01, chọn kernel thuộc `.venv`, rồi bấm **Run All** cho từng notebook. Notebook 02 huấn luyện lại trên CPU và ghi đè kết quả theo giờ. Có thể mở thẳng notebook 03 và 04 để đọc kết quả đã lưu.
 
 Để tái lập đúng số đã công bố, nhóm dùng Windows x64 với Python 3.12.3 và các gói ở trên. GitHub kiểm tra mô hình và kết quả đã lưu trên Windows và Linux. Bước huấn luyện lại để đối chiếu báo cáo chạy trên Windows, vì một lần huấn luyện trên Linux đã chọn cấu hình khác. Trên Linux hoặc macOS, chạy bước kiểm tra với các tệp đã lưu trước khi huấn luyện lại.
 
@@ -72,7 +74,7 @@ Demo dùng mô hình và dữ liệu có sẵn trong kho. Nếu cổng 8782 đan
 .\.venv\Scripts\python -m hourly.figures --output figures-hourly --preview
 ```
 
-`hourly.run` tạo lại mô hình, dự báo và thống kê từ CSV gốc. `hourly.check` kiểm tra phép cộng giờ, việc chỉ dùng dữ liệu đã có, kết quả trên từng dòng CSV, số liệu trong báo cáo và thao tác trên Streamlit. Lệnh cuối xuất Hình 1.1, 3.1 và 4.3. Các notebook 05 và 07 cũng tạo biểu đồ để đối chiếu phần dữ liệu và đánh giá.
+`hourly.run` tạo lại mô hình, dự báo và thống kê từ CSV gốc. `hourly.check` kiểm tra phép cộng giờ, việc chỉ dùng dữ liệu đã có, kết quả trên từng dòng CSV, số liệu trong báo cáo và thao tác trên Streamlit. Lệnh cuối xuất Hình 1.1, 3.1 và 4.3. Các notebook 01 và 03 cũng tạo biểu đồ để đối chiếu phần dữ liệu và đánh giá.
 
 | Vị trí | Nội dung |
 | --- | --- |

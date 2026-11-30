@@ -13,8 +13,10 @@
 !/hourly/
 !/hourly/*.py
 !/notebooks/
-!/notebooks/hourly/
-!/notebooks/hourly/*.ipynb
+!/notebooks/01_du_lieu_theo_gio.ipynb
+!/notebooks/02_huan_luyen_du_bao_truc_tiep.ipynb
+!/notebooks/03_danh_gia_du_bao_theo_gio.ipynb
+!/notebooks/04_demo_du_bao_theo_gio.ipynb
 !/out_hourly/
 !/out_hourly/model.joblib
 !/out_hourly/results.json
